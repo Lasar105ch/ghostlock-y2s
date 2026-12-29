@@ -433,10 +433,11 @@ void *slide_consumer_thread(void *arg __attribute__((unused))) {
       usleep(2000);
       int calls = atomic_load(&slide_consume_calls);
       atomic_store(&slide_consume_calls, calls + 1);
+      int consumer_nice = PSELECT_CONSUMER_NICE;
       errno = 0;
-      pr_info("slide consumer sched_setattr pre tid=%d nice=0 k=%d\n",
-              tid, k);
-      long ret = sched_setattr_tid(tid, 0);
+      pr_info("slide consumer sched_setattr pre tid=%d nice=%d k=%d\n",
+              tid, consumer_nice, k);
+      long ret = sched_setattr_tid(tid, consumer_nice);
       int saved_errno = errno;
       /* readback BEFORE any other syscall or log write: after a
        * successful W1 the slot stays leaked for the whole boot, so a

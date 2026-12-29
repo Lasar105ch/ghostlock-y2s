@@ -47,10 +47,10 @@ make ALLOW_UNVERIFIED_Y2Q_CHYC1=1
 
 The first candidate run reached the KASLR oracle, then the S20+ reported
 `ro.boot.bootreason=kernel_panic` during the unverified slide stamp. The saved
-log ends at `slide consumer sched_setattr pre`; pstore was not readable to the
-shell user, so the panic cause remains unknown. The default build now stops
-before that route. The upstream read primitive and final root stage remain
-unverified.
+log ends at `slide consumer sched_setattr pre nice=0`; pstore was not readable
+to the shell user, so the panic cause remains unknown. The follow-up source
+requests nice `19` to force a priority change, but keeps the route disabled by
+default. The upstream read primitive and final root stage remain unverified.
 
 See [the CHYC1 port status](docs/CHYC1-PORT-STATUS.md) for the evidence and
 remaining work. The upstream [open problem](docs/OPEN_PROBLEM.md) is G988U
