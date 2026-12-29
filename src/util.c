@@ -327,6 +327,15 @@ int has_zero_byte(uintptr_t value) {
   return 0;
 }
 
+int target_unverified_route_enabled(void) {
+#ifdef GHOSTLOCK_ALLOW_Y2Q_CHYC1_RESEARCH_ONLY
+  const char *enabled = getenv("GHOSTLOCK_RUN_UNVERIFIED_ROUTE");
+  return enabled && strcmp(enabled, "1") == 0;
+#else
+  return 1;
+#endif
+}
+
 uintptr_t p0_data_alias(uintptr_t image_addr) {
   uintptr_t off = image_addr - KIMAGE_TEXT_BASE;
   uintptr_t phys = P0_KERNEL_PHYS_LOAD + off;

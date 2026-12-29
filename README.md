@@ -13,9 +13,11 @@ This branch records a target profile draft for the Samsung Galaxy S20+ 5G
   CHYC1 boot image and unresolved runtime values clearly marked.
 - `docs/CHYC1-PORT-STATUS.md`, which records evidence and the blockers.
 - A guarded compile-only command for Windows and Android NDK.
-- An experimental MCAST waiter route. Its default run stops after CFI checks;
-  `GHOSTLOCK_ENABLE_ROOT=1` explicitly opts into the unfinished root stage.
-  The source checks the exact model and bootloader before starting.
+- An experimental MCAST waiter route. The default run stops after the KASLR
+  timing oracle. The route currently misses the dangling waiter by `0x1a0`
+  bytes on CHYC1; `GHOSTLOCK_RUN_UNVERIFIED_ROUTE=1` bypasses the safety guard
+  and must not be used on this build. The source checks the exact model and
+  bootloader before starting.
 
 The source was adapted from
 [`thedavidweng/ghostlock-z3q`](https://github.com/thedavidweng/ghostlock-z3q)
@@ -40,13 +42,13 @@ On Linux, the equivalent Make target is guarded too:
 make ALLOW_UNVERIFIED_Y2Q_CHYC1=1
 ```
 
-## Why there is no device test
+## Device test status
 
-The upstream research still has an unresolved 16-byte kernel read primitive.
-The CFI-only candidate was attempted once on a G986U1 but did not reach its
-pass marker; the final root stage remains untested and lacks verified G986U1
-runtime address-space values. The kernel configuration has
-`CONFIG_PANIC_ON_OOPS=y`, so even the diagnostic can reboot a device.
+The first candidate run reached the KASLR oracle, then the S20+ reported
+`ro.boot.bootreason=kernel_panic` during the unverified slide stamp. Offline
+CHYC1 disassembly shows the MCAST copy lands `0x1a0` bytes below the dangling
+waiter, so it cannot stamp the structure. The default build now stops before
+that route. The upstream read primitive and final root stage remain unverified.
 
 See [the CHYC1 port status](docs/CHYC1-PORT-STATUS.md) for the evidence and
 remaining work. The upstream [open problem](docs/OPEN_PROBLEM.md) is G988U

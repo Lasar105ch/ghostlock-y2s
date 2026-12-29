@@ -406,6 +406,7 @@ void prepare_pselect_fdsets(fd_set *in, fd_set *out, fd_set *ex);
 void do_mcast_fake_lock_route(void);
 
 int hex_value(char c);
+int target_unverified_route_enabled(void);
 uint64_t slide_read_stext(void);
 void slide_child_leak_stext(void);
 int slide_leak_kernel_base(void);

