@@ -14,9 +14,10 @@ This branch records a target profile draft for the Samsung Galaxy S20+ 5G
 - `docs/CHYC1-PORT-STATUS.md`, which records evidence and the blockers.
 - A guarded compile-only command for Windows and Android NDK.
 - An experimental MCAST waiter route. The default run stops after the KASLR
-  timing oracle. The route currently misses the dangling waiter by `0x1a0`
-  bytes on CHYC1; `GHOSTLOCK_RUN_UNVERIFIED_ROUTE=1` bypasses the safety guard
-  and must not be used on this build. The source checks the exact model and
+  timing oracle. Its CHYC1 stack placement is statically aligned, but its
+  first live scheduler fire ended in `kernel_panic` before CFI.
+  `GHOSTLOCK_RUN_UNVERIFIED_ROUTE=1` bypasses the safety guard and must not be
+  used until that panic is understood. The source checks the exact model and
   bootloader before starting.
 
 The source was adapted from
@@ -45,10 +46,11 @@ make ALLOW_UNVERIFIED_Y2Q_CHYC1=1
 ## Device test status
 
 The first candidate run reached the KASLR oracle, then the S20+ reported
-`ro.boot.bootreason=kernel_panic` during the unverified slide stamp. Offline
-CHYC1 disassembly shows the MCAST copy lands `0x1a0` bytes below the dangling
-waiter, so it cannot stamp the structure. The default build now stops before
-that route. The upstream read primitive and final root stage remain unverified.
+`ro.boot.bootreason=kernel_panic` during the unverified slide stamp. The saved
+log ends at `slide consumer sched_setattr pre`; pstore was not readable to the
+shell user, so the panic cause remains unknown. The default build now stops
+before that route. The upstream read primitive and final root stage remain
+unverified.
 
 See [the CHYC1 port status](docs/CHYC1-PORT-STATUS.md) for the evidence and
 remaining work. The upstream [open problem](docs/OPEN_PROBLEM.md) is G988U
