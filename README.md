@@ -1,5 +1,50 @@
-# GhostLock y2s research
+# GhostLock y2s: CHYC1 research port
 
-This repository is a research port for the Samsung Galaxy S20+ `SM-G986U1`, build `G986U1UESCHYC1`. It is not a working temporary-root package.
+**Status: source research and compile check only. This is not a working temporary-root package.**
 
-The source and evidence are published on the [`research/y2q-chyc1` branch](https://github.com/Lasar105ch/ghostlock-y2s/tree/research/y2q-chyc1). That branch contains a guarded compile-only profile; no device payload is included.
+This branch records a target profile draft for the Samsung Galaxy S20+ 5G
+`SM-G986U1`, build `G986U1UESCHYC1` (Android 13, kernel
+`4.19.113-27095354`). It is based on the owner's supplied `boot.img.lz4`.
+
+## What is here
+
+- The GhostLock source snapshot and its S20 Ultra reference material.
+- `src/targets/y2q-4.19.113-chyc1/target.h`, with values derived from the
+  CHYC1 boot image and unresolved runtime values clearly marked.
+- `docs/CHYC1-PORT-STATUS.md`, which records evidence and the blockers.
+- A guarded compile-only command for Windows and Android NDK.
+
+The source was adapted from
+[`thedavidweng/ghostlock-z3q`](https://github.com/thedavidweng/ghostlock-z3q)
+at commit [`a07f523`](https://github.com/thedavidweng/ghostlock-z3q/commit/a07f523e7abad5e73883448ef4487b8f6df57905).
+The upstream license is retained.
+
+## Compile check
+
+The profile requires an explicit opt-in because its runtime assumptions have
+not been verified. With Android NDK r30 installed:
+
+```powershell
+.\tools\build_y2q_chyc1.ps1 -NdkRoot 'C:\path\to\android-ndk-r30' -AllowUnverifiedProfile
+```
+
+This compiles the source into the local `build/` directory. It does not install
+or run anything on a phone. The generated files are not included in this repo.
+
+On Linux, the equivalent Make target is guarded too:
+
+```sh
+make ALLOW_UNVERIFIED_Y2Q_CHYC1=1
+```
+
+## Why there is no device test
+
+The upstream research still has an unresolved 16-byte kernel read primitive,
+and its main waiter route does not match the documented overlay path. This
+profile also lacks verified G986U1 runtime address-space values. The kernel
+configuration has `CONFIG_PANIC_ON_OOPS=y`, so an unverified attempt can reboot
+the device. No code from this branch has been run on the phone.
+
+See [the CHYC1 port status](docs/CHYC1-PORT-STATUS.md) for the evidence and
+remaining work. The upstream [open problem](docs/OPEN_PROBLEM.md) is G988U
+reference research, not evidence of a G986U1 root.
