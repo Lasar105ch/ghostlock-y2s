@@ -32,7 +32,7 @@ One address in the original Ultra profile appears off by `0x10`: its `ASHMEM_MIS
 3. `P0_KERNEL_PHYS_LOAD` is copied from the G988U target and has not been established for this G986U1. The final pipe/direct-map root stage still depends on device-specific physical-map and `memstart_addr` evidence. The CFI diagnostic path now uses slid canonical image addresses for its ashmem fops reads and restoration.
 4. `prepare_good_kernel_page()` still relies on KernelSnitch to locate a controlled kernel page. The old VA39 scan start was `0xffffff8000000000` (the vmalloc/image region), while the direct map begins at `0xffffffc000000000`; the old negative scan did not test direct-map candidates. This branch corrects the start and solver range, but the collision/hash model remains unverified on the target.
 5. The default mode stops after the CFI and KASLR checks, restores `ashmem_misc.fops`, and clears the temporary fops owner. Set `GHOSTLOCK_ENABLE_ROOT=1` to opt into the unfinished pipe/root stage. The default diagnostic is experimental, not a safe test: it still triggers the kernel race and can panic. The binary also checks `ro.product.model` and `ro.bootloader` and refuses to start the exploit unless both exactly match `SM-G986U1` / `G986U1UESCHYC1`.
-6. The source documents `CONFIG_PANIC_ON_OOPS=y`; an unverified run can reboot the phone. No device run was made, and no commands were sent to the currently connected phone because it is a different device.
+6. The source documents `CONFIG_PANIC_ON_OOPS=y`; an unverified run can reboot the phone. One CFI-only candidate run was made on the verified `SM-G986U1` / `G986U1UESCHYC1` device. The slide oracle reported a `0x400000` slide, then the output ended at `slide consumer sched_setattr pre` before the CFI route or `cfi-only-pass` marker. The ADB transport briefly disappeared and later returned. The reported log file was not accessible, so the cause is not confirmed. Do not repeat this build until the failure is understood.
 
 So downgrading to CHXL1 would not unblock this port. CHYC1 already gives us the right image for a profile, and the remaining work is exploit-chain research plus target-specific runtime validation.
 
@@ -40,5 +40,5 @@ So downgrading to CHXL1 would not unblock this port. CHYC1 already gives us the 
 
 The guarded Windows compile check passed before the latest route and target-guard edits. The current revision must be rebuilt; the earlier artifacts are stale. The previous check produced AArch64 `ET_DYN` files and reported one unused-variable warning in `slide.c`.
 
-This confirms source compatibility only. The compiled files remain in the local work area and are not packaged as a device payload because the read primitive, main waiter route, and G986U1 runtime values are unresolved. No code was run on a phone.
+The build confirms source compatibility only. The CFI-only candidate was attempted once on the verified target and did not reach its pass marker. The final root stage remains untested and unresolved; the candidate binary is packaged separately from this source branch.
 

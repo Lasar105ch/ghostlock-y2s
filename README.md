@@ -43,10 +43,10 @@ make ALLOW_UNVERIFIED_Y2Q_CHYC1=1
 ## Why there is no device test
 
 The upstream research still has an unresolved 16-byte kernel read primitive.
-The MCAST route and CFI-only diagnostic have not been tested on a G986U1, and
-the final root stage still lacks verified G986U1 runtime address-space values.
-The kernel configuration has `CONFIG_PANIC_ON_OOPS=y`, so even the diagnostic
-can reboot a device. No code from this branch has been run on a phone.
+The CFI-only candidate was attempted once on a G986U1 but did not reach its
+pass marker; the final root stage remains untested and lacks verified G986U1
+runtime address-space values. The kernel configuration has
+`CONFIG_PANIC_ON_OOPS=y`, so even the diagnostic can reboot a device.
 
 See [the CHYC1 port status](docs/CHYC1-PORT-STATUS.md) for the evidence and
 remaining work. The upstream [open problem](docs/OPEN_PROBLEM.md) is G988U
