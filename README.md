@@ -13,8 +13,9 @@ This branch records a target profile draft for the Samsung Galaxy S20+ 5G
   CHYC1 boot image and unresolved runtime values clearly marked.
 - `docs/CHYC1-PORT-STATUS.md`, which records evidence and the blockers.
 - A guarded compile-only command for Windows and Android NDK.
-- An experimental MCAST waiter route and `GHOSTLOCK_CFI_ONLY=1` diagnostic
-  branch. The source checks the exact model and bootloader before starting.
+- An experimental MCAST waiter route. Its default run stops after CFI checks;
+  `GHOSTLOCK_ENABLE_ROOT=1` explicitly opts into the unfinished root stage.
+  The source checks the exact model and bootloader before starting.
 
 The source was adapted from
 [`thedavidweng/ghostlock-z3q`](https://github.com/thedavidweng/ghostlock-z3q)

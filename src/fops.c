@@ -327,7 +327,9 @@ int try_cfi_stage(void) {
    * checks. It restores ashmem_misc.fops and clears the temporary table owner
    * without entering the unverified pipe/root stage. */
   const char *cfi_only = getenv("GHOSTLOCK_CFI_ONLY");
-  if (cfi_only && strcmp(cfi_only, "1") == 0) {
+  const char *enable_root = getenv("GHOSTLOCK_ENABLE_ROOT");
+  if ((cfi_only && strcmp(cfi_only, "1") == 0) ||
+      !enable_root || strcmp(enable_root, "1") != 0) {
     ssize_t restore = configfs_write_once(
         fd, misc_fops, &original_fops, sizeof(original_fops));
     cfi_restore_ret = restore;
