@@ -56,8 +56,8 @@
 #define P0_PAGE_OFFSET 0xffffffc000000000ULL             /* [A][probe] VA39 PAGE_OFFSET, sweep-verified */
 #define P0_PHYS_OFFSET 0x80000000ULL                     /* [D] memstart_addr base = DRAM base */
 #define P0_KERNEL_PHYS_LOAD 0xA0001000ULL              /* [A] kaslr_region node base (aboot-injected) */
-#define KERNELSNITCH_IDENTITY_START 0xffffff8000000000ULL
-#define KERNELSNITCH_IDENTITY_END 0xffffffc000000000ULL /* [B] vmalloc+linear span */
+#define KERNELSNITCH_IDENTITY_START P0_PAGE_OFFSET       /* VA39 linear map; mm_struct candidates live here */
+#define KERNELSNITCH_IDENTITY_END 0xffffffc400000000ULL /* 16GB upper bound, runtime-clamped from MemTotal */
 #define DIRECT_MAP_BASE 0xffffffc000000000ULL           /* [probe] linear map base */
 #define DIRECT_MAP_END 0xffffffc400000000ULL           /* [B] 16GB window */
 #define VMEMMAP_START 0xffffffbf00000000ULL             /* [probe] VA39 vmemmap, hot 12/12 */
@@ -311,3 +311,4 @@
 #define FOPS_SHOW_FDINFO_OFF 0xd8
 
 #endif
+

@@ -235,6 +235,10 @@ extern atomic_int punch_consume_stop;
 extern atomic_int consumer_calls;
 extern atomic_int consumer_success;
 extern atomic_int main_route_delay_usec;
+extern atomic_int cfi_stamp_active;
+extern atomic_int cfi_stamp_hold;
+extern atomic_int cfi_stamp_ready;
+extern atomic_int cfi_consume_done;
 extern atomic_int cfi_stage_done;
 extern atomic_int pipe_prepare_request;
 extern atomic_int pipe_prepare_done;
@@ -399,7 +403,7 @@ uint64_t fdset_get_word(const fd_set *set, int word);
 void open_selected_fds(
     fd_set *in, fd_set *out, fd_set *ex, int read_fd, int write_fd);
 void prepare_pselect_fdsets(fd_set *in, fd_set *out, fd_set *ex);
-void do_pselect_fake_lock_route(void);
+void do_mcast_fake_lock_route(void);
 
 int hex_value(char c);
 uint64_t slide_read_stext(void);
@@ -465,3 +469,4 @@ int patch_cred_object(int fd, uintptr_t cred);
 int install_android_root(int fd);
 
 #endif
+

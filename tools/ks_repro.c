@@ -102,8 +102,8 @@ int main(int argc, char **argv) {
         return 2;
     }
     for (int i = 0; i < naddr; i++) a[i] = strtoull(argv[2 + i], 0, 16);
-    const uint64_t BASE = 0xffffff8000000000ULL;
-    const uint64_t WINDOW = 0x340000000ULL;  /* 13 GB, matches device run */
+    const uint64_t BASE = 0xffffffc000000000ULL;  /* VA39 PAGE_OFFSET */
+    const uint64_t WINDOW = 0x340000000ULL;  /* 13 GB, observed device scan width */
     const uint64_t STEP = strtoull(argv[naddr + 2], 0, 0);
     const uint32_t HS_SCAN = argc > naddr + 3 ? (uint32_t)strtoul(argv[naddr + 3], 0, 0) : 2048;
     uint64_t hits = 0;
@@ -123,3 +123,4 @@ int main(int argc, char **argv) {
            (unsigned long long)STEP, naddr);
     return 0;
 }
+

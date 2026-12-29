@@ -301,6 +301,17 @@ write primitive is confirmed end-to-end, the follow-on chain (fops swap
 via the configfs_buffer offsets in PORTING.md §6, then
 `commit_creds(&init_cred)` on the RKP whitelist) is already documented.
 
+## KernelSnitch scan-range correction
+
+The old offline solver used `0xffffff8000000000` as the VA39 linear-map
+start. That address is in the vmalloc/kernel-image region; VA39
+`PAGE_OFFSET` is `0xffffffc000000000`. Negative results from the old scan
+therefore did not test direct-map `mm_struct` candidates. The target profile
+and offline solver now start at `PAGE_OFFSET`, and the runtime search is
+clamped to the device's reported RAM range. This correction makes KernelSnitch
+a live-test hypothesis again; it does not establish that the hash-collision
+scan succeeds on this device.
+
 ## Reproduction package
 
 - vmlinux: extracted from AP_G988USQSDHYG2 boot.img, unstripped,
@@ -323,3 +334,4 @@ via the configfs_buffer offsets in PORTING.md §6, then
 - The kernel source tree (kernel-z3q) does NOT match the shipped binary
   in `arch/arm64/include/asm/memory.h` or `kaslr.c`; the binary-derived
   constants in this document supersede any source reading.
+

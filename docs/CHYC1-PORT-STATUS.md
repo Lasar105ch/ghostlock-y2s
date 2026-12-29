@@ -21,20 +21,24 @@ The compressed image SHA-256 is `3BCCE9B1A2DA128FA7E46EDB6DB6DB377BD13BC44FAC36F
 - Disassembly confirms the PI mutex fields (`pi_lock=0x8c8`, `pi_waiters=0x8e0`, `pi_top_task=0x8f0`, `pi_blocked_on=0x8f8`), `mm_struct` size `0x3d0`, and the pipe offsets used by the profile.
 - The futex waiter and multicast setsockopt copy geometry match the reference: `do_futex` frame `0x1e0`, waiter at `sp+0xc0`, and a `0x108` byte multicast copy at `sp+0x20`.
 - The CHYC1 random table has the `boot_id` entry at `random_table+0x100`; its data slot is at image offset `0x2c4d998`. The boot ID name string is at `0x218e937`. `loggers=0x2ba5dd0` and `nfulnl_logger=0x2ba5ea8` retain the `0xd8` relationship.
+- The slide mirror candidate at image offset `0x04070000` is inside CHYC1 `.bss`; a static scan found no symbol, ADR/ADRP reference, or relocation for that page. It remains unverified at runtime.
 
 One address in the original Ultra profile appears off by `0x10`: its `ASHMEM_MISC_FOPS_OFF` names the `ashmem_misc` base, while the relocation to `ashmem_fops` is at `ashmem_misc+0x10`. The CHYC1 draft uses the actual slot at `0x2ce51e8`.
 
 ## Remaining blockers
 
 1. The upstream project’s [open problem](https://github.com/thedavidweng/ghostlock-z3q/blob/main/docs/OPEN_PROBLEM.md) still marks the 16-byte kernel read primitive as unverified. Without that read, the chain cannot establish the kernel state needed for root.
-2. Its docs say the pselect overlay cannot cover the dangling waiter, but the main fops path still calls `do_pselect_fake_lock_route()`; the multicast stamping code is only used in the slide stage. The main path needs a separate port/fix.
-3. `P0_KERNEL_PHYS_LOAD` is copied from the G988U target and has not been established for this G986U1. The direct-map/memstart assumptions and the scratch page also need device-specific evidence.
-4. The source documents `CONFIG_PANIC_ON_OOPS=y`; an unverified run can reboot the phone. No device run was made.
+2. The main waiter route now uses the MCAST copy geometry for an experimental stamp path. CHYC1 disassembly supports the `gsr+0xa0` waiter and 264-byte copy layout, but no G986U1 runtime result confirms that the timing and stack reuse work.
+3. `P0_KERNEL_PHYS_LOAD` is copied from the G988U target and has not been established for this G986U1. The final pipe/direct-map root stage still depends on device-specific physical-map and `memstart_addr` evidence. The CFI diagnostic path now uses slid canonical image addresses for its ashmem fops reads and restoration.
+4. `prepare_good_kernel_page()` still relies on KernelSnitch to locate a controlled kernel page. The old VA39 scan start was `0xffffff8000000000` (the vmalloc/image region), while the direct map begins at `0xffffffc000000000`; the old negative scan did not test direct-map candidates. This branch corrects the start and solver range, but the collision/hash model remains unverified on the target.
+5. A `GHOSTLOCK_CFI_ONLY=1` mode stops after the CFI and KASLR checks, restores `ashmem_misc.fops`, and clears the temporary fops owner. It is an experimental diagnostic, not a safe test: it still triggers the kernel race and can panic. The binary also checks `ro.product.model` and `ro.bootloader` and refuses to start the exploit unless both exactly match `SM-G986U1` / `G986U1UESCHYC1`.
+6. The source documents `CONFIG_PANIC_ON_OOPS=y`; an unverified run can reboot the phone. No device run was made, and no commands were sent to the currently connected phone because it is a different device.
 
 So downgrading to CHXL1 would not unblock this port. CHYC1 already gives us the right image for a profile, and the remaining work is exploit-chain research plus target-specific runtime validation.
 
 ## Build status
 
-The guarded Windows compile check passed with Android NDK r30 / Clang 21. It produced AArch64 `ET_DYN` files: `preload.so` (159,920 bytes, SHA-256 `25447F44273E4C3BACAAFEE4EC2133849168BCE9F003A6D9CA11668E19B0A5B5`) and the embedded `su_daemon` (14,464 bytes). Clang reported one unused-variable warning in `slide.c`.
+The guarded Windows compile check passed before the latest route and target-guard edits. The current revision must be rebuilt; the earlier artifacts are stale. The previous check produced AArch64 `ET_DYN` files and reported one unused-variable warning in `slide.c`.
 
-This confirms source compatibility only. The compiled files remain in the local work area and are not packaged as a device payload because the read primitive, main waiter route, and G986U1 runtime values are unresolved. No code was run on the phone.
+This confirms source compatibility only. The compiled files remain in the local work area and are not packaged as a device payload because the read primitive, main waiter route, and G986U1 runtime values are unresolved. No code was run on a phone.
+

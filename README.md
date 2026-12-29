@@ -13,6 +13,8 @@ This branch records a target profile draft for the Samsung Galaxy S20+ 5G
   CHYC1 boot image and unresolved runtime values clearly marked.
 - `docs/CHYC1-PORT-STATUS.md`, which records evidence and the blockers.
 - A guarded compile-only command for Windows and Android NDK.
+- An experimental MCAST waiter route and `GHOSTLOCK_CFI_ONLY=1` diagnostic
+  branch. The source checks the exact model and bootloader before starting.
 
 The source was adapted from
 [`thedavidweng/ghostlock-z3q`](https://github.com/thedavidweng/ghostlock-z3q)
@@ -39,12 +41,13 @@ make ALLOW_UNVERIFIED_Y2Q_CHYC1=1
 
 ## Why there is no device test
 
-The upstream research still has an unresolved 16-byte kernel read primitive,
-and its main waiter route does not match the documented overlay path. This
-profile also lacks verified G986U1 runtime address-space values. The kernel
-configuration has `CONFIG_PANIC_ON_OOPS=y`, so an unverified attempt can reboot
-the device. No code from this branch has been run on the phone.
+The upstream research still has an unresolved 16-byte kernel read primitive.
+The MCAST route and CFI-only diagnostic have not been tested on a G986U1, and
+the final root stage still lacks verified G986U1 runtime address-space values.
+The kernel configuration has `CONFIG_PANIC_ON_OOPS=y`, so even the diagnostic
+can reboot a device. No code from this branch has been run on a phone.
 
 See [the CHYC1 port status](docs/CHYC1-PORT-STATUS.md) for the evidence and
 remaining work. The upstream [open problem](docs/OPEN_PROBLEM.md) is G988U
 reference research, not evidence of a G986U1 root.
+
