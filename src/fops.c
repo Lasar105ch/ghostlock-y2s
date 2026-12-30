@@ -6,9 +6,9 @@
 #define MCAST_JOIN_SOURCE_GROUP 46
 #endif
 
-/* The CHYC1 stack path is statically aligned, but the first live scheduler
- * fire ended in kernel_panic before a result was logged. Keep this route
- * behind GHOSTLOCK_RUN_UNVERIFIED_ROUTE until the panic is understood. */
+/* The CHYC1 stack path is statically aligned, but both live scheduler
+ * attempts (nice 0 and nice 19) ended in kernel_panic before a result was
+ * logged. Keep this route behind GHOSTLOCK_RUN_UNVERIFIED_ROUTE. */
 #define MCAST_CFI_STAMP_GSR_WAITER_OFF 0xa0
 #define MCAST_CFI_STAMP_BUF_SZ 264
 #define MCAST_CFI_STAMP_ROUNDS 200000
