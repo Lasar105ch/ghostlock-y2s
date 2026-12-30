@@ -15,7 +15,7 @@ This branch records a target profile draft for the Samsung Galaxy S20+ 5G
 - A guarded compile-only command for Windows and Android NDK.
 - An experimental MCAST waiter route. The default run stops after the KASLR
   timing oracle. Its CHYC1 stack placement is statically aligned, but its
-  first live scheduler fire ended in `kernel_panic` before CFI.
+  two live scheduler attempts (nice 0 and nice 19) ended in `kernel_panic` before CFI.
   `GHOSTLOCK_RUN_UNVERIFIED_ROUTE=1` bypasses the safety guard and must not be
   used until that panic is understood. The source checks the exact model and
   bootloader before starting.
@@ -45,13 +45,13 @@ make ALLOW_UNVERIFIED_Y2Q_CHYC1=1
 
 ## Device test status
 
-The unverified candidate run reached the KASLR oracle, then the S20+ reported
-`ro.boot.bootreason=kernel_panic` during the slide stamp. Its saved log ends at
-`slide consumer sched_setattr pre nice=0`; pstore was not readable to the
-shell user, so the panic cause remains unknown. The current source requests
-nice `19` for that PI adjustment, but keeps the route disabled by default.
+Two unverified candidate runs reached the KASLR oracle, then stopped at the
+`slide consumer sched_setattr pre` log: the first requested nice `0`, the
+second nice `19`. After the second run, the S20+ reported
+`ro.boot.bootreason=kernel_panic,null`. Pstore was not readable to the shell
+user, so the panic cause remains unknown. The route stays disabled by default.
 
-The guarded oracle-only package was later run on the verified S20+ serial. It
+The guarded oracle-only package was also run on the verified S20+ serial. It
 matched the model and bootloader guard, returned slide `0x400000`, and stopped
 at the expected marker before entering the unverified route. No boot partition
 was written. This confirms the diagnostic path only; the MCAST route, CFI,
