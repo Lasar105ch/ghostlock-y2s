@@ -11,7 +11,7 @@
 #define SLIDE_CONSUME_DELAY 2000
 #define SLIDE_CONSUME_USEC 0
 
-/* ---------------- setsockopt-MCAST stamp overlay (z3q stack geometry) ----
+/* ---------------- setsockopt-MCAST stamp overlay (CHYC1 geometry) --------
  * The waiter (do_futex inlined rt_waiter) sits at SP0-0x190. The
  * IPPROTO_IP MCAST_JOIN_SOURCE_GROUP path copies a 264-byte
  * struct group_source_req to do_ip_setsockopt's frame at sp+0x20 with the
@@ -329,8 +329,10 @@ static void slide_stamp_build(int k) {
   q[5] = bootid_data;         /* pi_tree_entry.rb_left */
   q[6] = fake_task;           /* waiter->task: zeroed page, wake-safe */
   q[7] = mirror;              /* waiter->lock (all-zero rt_mutex, walkable) */
-  q[8] = 130;                 /* waiter->prio: never equals a nice-class
-                                 task prio (120..129) so every fire walks */
+  q[8] = 130;                 /* waiter->prio: intended to differ from the
+                                 target's normal priority 139 after the
+                                 SCHED_BATCH/nice=19 request. Its effective
+                                 PI priority still needs runtime validation. */
   q[9] = 0;                   /* waiter->deadline */
 }
 
